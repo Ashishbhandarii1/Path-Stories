@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Add a Place{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>🗺️ Add a New Place</h1><p>Share a destination with the PathStories community</p></div>
+</div>
+<div class="container-sm">
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Place Name *</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Manali" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State / Region *</label>
+            <input type="text" name="state" class="form-control" placeholder="e.g. Himachal Pradesh" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Country *</label>
+            <input type="text" name="country" class="form-control" placeholder="e.g. India" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Best Season to Visit *</label>
+            <select name="best_season" class="form-control" required>
+              {% for s in ['Summer','Winter','Monsoon','Spring','Autumn','Year Round'] %}
+                <option>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" class="form-control" rows="4" placeholder="Describe this place — what makes it special, what to expect…" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimated Budget (₹) *</label>
+          <input type="number" name="estimated_budget" class="form-control" placeholder="Minimum budget estimate per person" min="0" required>
+          <div class="form-hint">Enter the minimum amount a budget traveler might spend</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categories (select all that apply)</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem">
+            {% for cat in ['Mountains','Beaches','Trekking','Adventure','Spiritual','Family','Solo Travel','Couple Travel','Camping','Historical','Waterfalls','Nature'] %}
+            <div class="form-check">
+              <input type="checkbox" name="categories" value="{{ cat }}" id="cat_{{ loop.index }}">
+              <label for="cat_{{ loop.index }}">{{ cat }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cover Image</label>
+          <input type="file" name="cover_image" class="form-control" accept="image/*">
+          <div class="form-hint">JPG, PNG, WebP. Max 16MB.</div>
+        </div>
+        <div style="display:flex;gap:1rem">
+          <button type="submit" class="btn btn-primary">Add Place</button>
+          <a href="{{ url_for('places') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

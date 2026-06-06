@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}{{ place.name }}{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:2rem">
+
+  <!-- HERO -->
+  <div class="place-hero">
+    {% if place.cover_image %}
+      <img src="{{ url_for('static', filename='uploads/' + place.cover_image) }}" alt="{{ place.name }}">
+    {% else %}
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,#1e3a5f,#2563eb);display:flex;align-items:center;justify-content:center;font-size:5rem">🏔️</div>
+    {% endif %}
+    <div class="place-hero-overlay">
+      <div class="place-hero-text">
+        <h1>{{ place.name }}</h1>
+        <p>📍 {{ place.state }}, {{ place.country }} &nbsp;·&nbsp; 🌤 Best: {{ place.best_season }}</p>
+        <div class="flex-center gap-1 mt-2" style="flex-wrap:wrap">
+          {% for cat in place.categories.split(',') %}
+            <span class="badge badge-accent">{{ cat.strip() }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-layout">
+    <div>
+      <!-- DESCRIPTION -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:.75rem">About this Place</h2>
+          <p style="line-height:1.8">{{ place.description }}</p>
+          <div class="flex-center gap-2 mt-3" style="flex-wrap:wrap">
+            <span class="badge badge-success">🌤 {{ place.best_season }}</span>
+            <span class="budget-pill">₹{{ '{:,}'.format(place.estimated_budget) }}+ estimated</span>
+            <span class="font-xs text-muted">Added by <a href="{{ url_for('profile', username=place.username) }}">{{ place.username }}</a></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUDGET STATS -->
+      {% if budget_stats and budget_stats.cnt > 0 %}
+      <div class="budget-stats mb-3">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem">💰 Real Budget Data ({{ budget_stats.cnt }} reports)</h3>
+        <div class="budget-row">
+          <span style="color:var(--success)">🟢 Minimum: <strong>₹{{ '{:,}'.format(budget_stats.min_b|int) }}</strong></span>
+          <span>Average: <strong>₹{{ '{:,}'.format(budget_stats.avg_b|int) }}</strong></span>
+          <span style="color:var(--danger)">🔴 Maximum: <strong>₹{{ '{:,}'.format(budget_stats.max_b|int) }}</strong></span>
+        </div>
+        <div class="budget-bar mt-2"><div class="budget-bar-fill" style="width:100%"></div></div>
+        <div class="font-xs text-muted mt-1">Based on community-submitted travel budgets</div>
+      </div>
+      {% endif %}
+
+      <!-- CROWD INFO -->
+      {% if crowd %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem">👥 Crowd Reports</h3>
+          {% set total_crowd = crowd|sum(attribute='cnt') %}
+          <div class="crowd-bar">
+            {% for row in crowd %}
+              {% if row.level == 'low' %}<div class="low" style="flex:{{ row.cnt }}" title="Low: {{ row.cnt }}"></div>
+              {% elif row.level == 'medium' %}<div class="medium" style="flex:{{ row.cnt }}" title="Medium: {{ row.cnt }}"></div>
+              {% else %}<div class="high" style="flex:{{ row.cnt }}" title="High: {{ row.cnt }}"></div>{% endif %}
+            {% endfor %}
+          </div>
+          <div class="crowd-legend">
+            <span><span class="dot dot-low"></span> Low</span>
+            <span><span class="dot dot-med"></span> Medium</span>
+            <span><span class="dot dot-high"></span> High</span>
+          </div>
+          {% if current_user %}
+          <details class="mt-2">
+            <summary class="btn btn-outline btn-sm" style="cursor:pointer">Submit Crowd Report</summary>
+            <form method="POST" action="{{ url_for('crowd_report', place_id=place.id) }}" class="mt-2">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Crowd Level</label>
+                  <select name="level" class="form-control" required>
+                    <option value="low">🟢 Low</option>
+                    <option value="medium">🟡 Medium</option>
+                    <option value="high">🔴 High</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Season Visited</label>
+                  <select name="season" class="form-control" required>
+                    {% for s in ['Summer','Winter','Monsoon','Spring','Autumn'] %}
+                      <option>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Submit</button>
+            </form>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- TRAVEL STORIES -->
+      <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem">📖 Travel Stories ({{ posts|length }})</h2>
+      {% if current_user %}
+        <div class="mb-2"><a href="{{ url_for('add_post') }}?place_id={{ place.id }}" class="btn btn-primary btn-sm">+ Share Your Story</a></div>
+      {% endif %}
+      {% if posts %}
+        {% for post in posts %}
+        <div class="card mb-2">
+          <div class="card-body">
+            <div class="post-author">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0">{{ post.username[0].upper() }}</div>
+              <div>
+                <div class="name"><a href="{{ url_for('profile', username=post.username) }}">{{ post.username }}</a></div>
+                <div class="date">{{ post.created_at[:10] }}</div>
+              </div>
+            </div>
+            <div class="card-title"><a href="{{ url_for('post_detail', post_id=post.id) }}" style="color:var(--text)">{{ post.title }}</a></div>
+            <p class="font-sm text-muted mt-1">{{ post.story[:150] }}…</p>
+            <div class="flex-center gap-1 mt-2" style="flex-wrap:wrap">
+              <span class="budget-pill">₹{{ '{:,}'.format(post.total_budget) }}</span>
+              <span class="badge badge-muted">{{ post.days_spent }} days</span>
+              <a href="{{ url_for('post_detail', post_id=post.id) }}" class="btn btn-outline btn-sm">Read More →</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state" style="padding:2rem">
+          <div class="icon" style="font-size:2rem">📖</div>
+          <p>No stories yet. {% if current_user %}Be the first!{% else %}Login to share yours.{% endif %}</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      {% if current_user %}
+      <div class="sidebar-widget">
+        <form method="POST" action="{{ url_for('toggle_bookmark', item_type='place', item_id=place.id) }}">
+          <button type="submit" class="btn {% if is_bookmarked %}btn-accent{% else %}btn-outline{% endif %} w-full">
+            {% if is_bookmarked %}🔖 Bookmarked{% else %}🔖 Bookmark{% endif %}
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- QUICK QUESTIONS -->
+      {% if questions %}
+      <div class="sidebar-widget">
+        <h3>❓ Recent Questions</h3>
+        {% for q in questions %}
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--border)">
+          <a href="{{ url_for('qa_detail', question_id=q.id) }}" class="font-sm font-bold" style="color:var(--text)">{{ q.title }}</a>
+          <div class="font-xs text-muted">{{ q.username }} · {{ q.created_at[:10] }}</div>
+        </div>
+        {% endfor %}
+        <div class="mt-2">
+          {% if current_user %}<a href="{{ url_for('ask_question') }}?place_id={{ place.id }}" class="btn btn-outline btn-sm w-full">Ask a Question</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- HIDDEN GEMS -->
+      {% if gems %}
+      <div class="sidebar-widget">
+        <h3>💎 Hidden Gems</h3>
+        {% for gem in gems %}
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--border)">
+          <div class="font-sm font-bold">{{ gem.name }}</div>
+          <div class="font-xs text-muted">{{ gem.gem_type }} · {{ gem.username }}</div>
+          <div class="font-xs mt-1">{{ gem.description[:80] }}…</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- WARNINGS -->
+      {% if warnings %}
+      <div class="sidebar-widget">
+        <h3>⚠️ Warnings</h3>
+        {% for w in warnings %}
+        <div style="padding:.5rem 0;border-bottom:1px solid var(--border)">
+          <div class="font-sm font-bold text-danger">{{ w.title }}</div>
+          <div class="font-xs text-muted">{{ w.warning_type }} · {{ w.severity }} severity</div>
+          <div class="font-xs mt-1">{{ w.description[:80] }}…</div>
+        </div>
+        {% endfor %}
+        <a href="{{ url_for('add_warning') }}?place_id={{ place.id }}" class="btn btn-outline btn-sm w-full mt-2">+ Add Warning</a>
+      </div>
+      {% endif %}
+
+      <!-- REPORT -->
+      {% if current_user %}
+      <div class="sidebar-widget">
+        <h3>🚩 Report Issue</h3>
+        <form method="POST" action="{{ url_for('report_item') }}">
+          <input type="hidden" name="item_type" value="place">
+          <input type="hidden" name="item_id" value="{{ place.id }}">
+          <textarea name="reason" class="form-control" rows="2" placeholder="Describe the issue…" style="font-size:.85rem"></textarea>
+          <button type="submit" class="btn btn-outline btn-sm mt-1 w-full">Submit Report</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

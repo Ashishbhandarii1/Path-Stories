@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Report a Warning{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>⚠️ Report a Travel Warning</h1><p>Help keep the community safe</p></div>
+</div>
+<div class="container-sm">
+  <div class="card">
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label">Warning Title *</label>
+          <input type="text" name="title" class="form-control" placeholder='e.g. "Taxi Overcharging at Main Bus Stand"' required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Warning Type *</label>
+            <select name="warning_type" class="form-control" required>
+              {% for t in ['Scam','Road','Weather','Network','Crowd','Health','Wildlife','Other'] %}
+                <option>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select name="severity" class="form-control">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Related Place (optional)</label>
+          <select name="place_id" class="form-control">
+            <option value="">— Select a Place —</option>
+            {% for p in places %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea name="description" class="form-control" rows="5" placeholder="Describe the warning in detail — what happened, where exactly, when, how to avoid it…" required></textarea>
+        </div>
+        <div style="display:flex;gap:1rem">
+          <button type="submit" class="btn btn-danger">Submit Warning</button>
+          <a href="{{ url_for('warnings') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

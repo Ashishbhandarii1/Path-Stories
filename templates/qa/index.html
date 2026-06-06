@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Q&A — Travel Questions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>❓ Travel Q&A</h1><p>Ask questions. Get real answers from real travelers.</p></div>
+</div>
+<div class="container">
+  <form method="GET" class="filter-bar">
+    <input type="text" name="q" class="form-control" placeholder="Search questions…" value="{{ q }}" style="flex:1;min-width:160px">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{{ url_for('qa') }}" class="btn btn-outline">Clear</a>{% endif %}
+    {% if current_user %}<a href="{{ url_for('ask_question') }}" class="btn btn-accent">+ Ask a Question</a>{% endif %}
+  </form>
+
+  {% if questions %}
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    {% for q in questions %}
+    <div class="question-card">
+      <div style="display:flex;gap:1rem;align-items:flex-start">
+        <div style="text-align:center;min-width:56px">
+          <div style="font-size:1.3rem;font-weight:800;color:var(--primary)">{{ q.answer_count }}</div>
+          <div class="font-xs text-muted">answer{{ 's' if q.answer_count != 1 }}</div>
+        </div>
+        <div style="flex:1">
+          <a href="{{ url_for('qa_detail', question_id=q.id) }}" style="font-size:1.05rem;font-weight:700;color:var(--text)">{{ q.title }}</a>
+          {% if q.body %}<p class="font-sm text-muted mt-1">{{ q.body[:120] }}…</p>{% endif %}
+          <div class="flex-center gap-2 mt-1">
+            {% if q.place_name %}<span class="badge badge-muted">📍 {{ q.place_name }}</span>{% endif %}
+            <span class="font-xs text-muted">Asked by <a href="{{ url_for('profile', username=q.username) }}">{{ q.username }}</a> · {{ q.created_at[:10] }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">❓</div>
+    <h3>No questions yet</h3>
+    <p>Have a travel question? The community is here to help!</p>
+    {% if current_user %}<a href="{{ url_for('ask_question') }}" class="btn btn-primary">Ask a Question</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

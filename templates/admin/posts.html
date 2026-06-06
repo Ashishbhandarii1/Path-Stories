@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin — Posts{% endblock %}
+{% block content %}
+<div class="admin-nav">
+  <span style="color:#fff;font-weight:700">⚙️ Admin Panel</span>
+  <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin_users') }}">Users</a>
+  <a href="{{ url_for('admin_posts') }}">Posts</a>
+  <a href="{{ url_for('index') }}">← Back to Site</a>
+</div>
+<div class="container" style="padding-top:2rem">
+  <h1 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem">All Posts ({{ posts|length }})</h1>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Title</th><th>Author</th><th>Date</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td class="font-xs text-muted">{{ post.id }}</td>
+            <td>
+              <a href="{{ url_for('post_detail', post_id=post.id) }}" style="font-weight:600">{{ post.title[:60] }}{% if post.title|length > 60 %}…{% endif %}</a>
+            </td>
+            <td><a href="{{ url_for('profile', username=post.username) }}">{{ post.username }}</a></td>
+            <td class="font-xs">{{ post.created_at[:10] }}</td>
+            <td><span class="badge {% if post.is_active %}badge-success{% else %}badge-danger{% endif %}">{% if post.is_active %}Active{% else %}Removed{% endif %}</span></td>
+            <td>
+              {% if post.is_active %}
+              <form method="POST" action="{{ url_for('admin_delete_post', post_id=post.id) }}" data-confirm="Remove this post?">
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

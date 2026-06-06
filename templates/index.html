@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}PathStories — Travel Advice from Real Travelers{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <h1>Travel Advice from<br><em style="font-style:normal;color:#fbbf24">Real Travelers</em></h1>
+    <p>Not ads. Not sponsored posts. Just honest stories, budgets, tips, and itineraries from people who've actually been there.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('places') }}" class="btn btn-accent btn-lg">Explore Places</a>
+      {% if not current_user %}
+        <a href="{{ url_for('register') }}" class="btn btn-lg" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3)">Join the Community</a>
+      {% else %}
+        <a href="{{ url_for('add_post') }}" class="btn btn-lg" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3)">Share Your Story</a>
+      {% endif %}
+    </div>
+    {% if stats %}
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">{{ stats.users }}</div><div class="lbl">Travelers</div></div>
+      <div class="hero-stat"><div class="num">{{ stats.places }}</div><div class="lbl">Places</div></div>
+      <div class="hero-stat"><div class="num">{{ stats.posts }}</div><div class="lbl">Stories</div></div>
+      <div class="hero-stat"><div class="num">{{ stats.questions }}</div><div class="lbl">Questions</div></div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- WHAT IS PATHSTORIES -->
+  <section class="section" style="text-align:center;padding-bottom:1rem">
+    <div style="max-width:700px;margin:0 auto">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem">What is PathStories?</h2>
+      <p style="color:var(--text-muted);font-size:1.05rem">PathStories is a community where travelers help other travelers. No hotels, no booking links — just real people sharing real journeys: how much they spent, where they stayed, what mistakes they made, and what made the trip unforgettable.</p>
+    </div>
+    <div class="grid grid-4 mt-4" style="max-width:900px;margin:2rem auto 0">
+      {% for feat in [
+        ('🗺️','Real Itineraries','Day-by-day plans from actual trips'),
+        ('💰','Honest Budgets','See exactly what others spent'),
+        ('💎','Hidden Gems','Discover places most tourists miss'),
+        ('🤝','Community Help','Ask questions, get real answers')
+      ] %}
+      <div style="text-align:center;padding:1.5rem 1rem">
+        <div style="font-size:2.2rem;margin-bottom:.6rem">{{ feat[0] }}</div>
+        <div style="font-weight:700;margin-bottom:.3rem">{{ feat[1] }}</div>
+        <div style="font-size:.85rem;color:var(--text-muted)">{{ feat[2] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- POPULAR PLACES -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🏔️ Popular <span>Places</span></h2>
+      <a href="{{ url_for('places') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if popular_places %}
+    <div class="grid grid-3">
+      {% for p in popular_places %}
+      <a href="{{ url_for('place_detail', place_id=p.id) }}" style="text-decoration:none;color:inherit">
+        <div class="card">
+          {% if p.cover_image %}
+            <img src="{{ url_for('static', filename='uploads/' + p.cover_image) }}" class="card-img" alt="{{ p.name }}">
+          {% else %}
+            <div class="card-img" style="background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:3rem">🏔️</div>
+          {% endif %}
+          <div class="card-body">
+            <div class="card-title">{{ p.name }}</div>
+            <div class="card-meta">📍 {{ p.state }}, {{ p.country }}</div>
+            <div class="flex-center gap-1 mt-2" style="flex-wrap:wrap">
+              {% for cat in p.categories.split(',')[:3] %}
+                <span class="badge badge-primary">{{ cat.strip() }}</span>
+              {% endfor %}
+            </div>
+            <div class="flex-between mt-2">
+              <span class="budget-pill">₹{{ '{:,}'.format(p.estimated_budget) }}+</span>
+              <span class="card-meta">{{ p.post_count }} stories</span>
+            </div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🏔️</div>
+      <h3>No places yet</h3>
+      <p>Be the first to add a travel destination!</p>
+      {% if current_user %}<a href="{{ url_for('add_place') }}" class="btn btn-primary">Add a Place</a>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- RECENT STORIES -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">📖 Recent <span>Stories</span></h2>
+      <a href="{{ url_for('posts') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent_posts %}
+    <div class="grid grid-3">
+      {% for post in recent_posts %}
+      <div class="card post-card">
+        <div class="card-body">
+          <div class="post-author">
+            {% if post.profile_pic %}
+              <img src="{{ url_for('static', filename='uploads/' + post.profile_pic) }}" alt="{{ post.username }}">
+            {% else %}
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.8rem;flex-shrink:0">{{ post.username[0].upper() }}</div>
+            {% endif %}
+            <div>
+              <div class="name"><a href="{{ url_for('profile', username=post.username) }}">{{ post.username }}</a></div>
+              <div class="date">{{ post.created_at[:10] }}</div>
+            </div>
+          </div>
+          {% if post.place_name %}
+            <div class="card-meta mb-1">📍 {{ post.place_name }}</div>
+          {% endif %}
+          <div class="card-title">
+            <a href="{{ url_for('post_detail', post_id=post.id) }}" style="color:var(--text)">{{ post.title }}</a>
+          </div>
+          <p class="font-sm text-muted mt-1">{{ post.story[:120] }}{% if post.story|length > 120 %}…{% endif %}</p>
+          <div class="flex-center gap-1 mt-2" style="flex-wrap:wrap">
+            <span class="budget-pill">₹{{ '{:,}'.format(post.total_budget) }}</span>
+            <span class="badge badge-muted">{{ post.days_spent }} day{{ 's' if post.days_spent != 1 }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📖</div>
+      <h3>No stories yet</h3>
+      <p>Share your travel experience and help the community!</p>
+      {% if current_user %}<a href="{{ url_for('add_post') }}" class="btn btn-primary">Share a Story</a>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- HIDDEN GEMS TEASER -->
+  {% if recent_gems %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">💎 Hidden <span>Gems</span></h2>
+      <a href="{{ url_for('hidden_gems') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="grid grid-3">
+      {% for gem in recent_gems %}
+      <div class="card gem-card">
+        {% if gem.photo %}
+          <img src="{{ url_for('static', filename='uploads/' + gem.photo) }}" class="card-img" alt="{{ gem.name }}" style="height:160px">
+        {% else %}
+          <div class="card-img" style="height:160px;background:linear-gradient(135deg,#064e3b,#059669);display:flex;align-items:center;justify-content:center;font-size:3rem">💎</div>
+        {% endif %}
+        <div class="gem-type-badge"><span class="badge badge-success">{{ gem.gem_type }}</span></div>
+        <div class="card-body">
+          <div class="card-title">{{ gem.name }}</div>
+          <div class="card-meta">By {{ gem.username }} • {{ gem.created_at[:10] }}</div>
+          <p class="font-sm mt-1">{{ gem.description[:100] }}…</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- CTA -->
+  {% if not current_user %}
+  <section class="section" style="text-align:center;padding:3rem 0">
+    <div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:var(--radius);padding:3rem 2rem;color:#fff;max-width:700px;margin:0 auto">
+      <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:.75rem">Join PathStories Today</h2>
+      <p style="opacity:.88;margin-bottom:2rem">Share your journeys, help fellow travelers, and discover real experiences from the community.</p>
+      <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg">Create Free Account</a>
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

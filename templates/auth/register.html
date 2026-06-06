@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container-sm" style="padding:3rem 1.5rem">
+  <div class="card" style="max-width:480px;margin:0 auto">
+    <div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);padding:2rem;text-align:center;color:#fff">
+      <div style="font-size:2.5rem;margin-bottom:.5rem">🗺️</div>
+      <h1 style="font-size:1.5rem;font-weight:800">Join PathStories</h1>
+      <p style="opacity:.85;font-size:.9rem;margin-top:.3rem">Start sharing your travel experiences</p>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="Choose a username" required minlength="3" maxlength="30">
+          <div class="form-hint">Only letters, numbers, underscores. Min 3 characters.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Create Account</button>
+      </form>
+      <p class="text-center mt-3 font-sm text-muted">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

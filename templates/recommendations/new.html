@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Request Destination Advice{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>🤝 Request Travel Advice</h1><p>Tell us your constraints — the community will suggest perfect destinations</p></div>
+</div>
+<div class="container-sm">
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('new_recommendation') }}">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Budget (₹) *</label>
+            <input type="number" name="budget" class="form-control" placeholder="Total budget" min="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duration (days) *</label>
+            <input type="number" name="duration" class="form-control" placeholder="Number of days" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Season *</label>
+            <select name="season" class="form-control" required>
+              {% for s in ['Winter','Summer','Monsoon','Spring','Autumn'] %}
+                <option>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Interests (select all that apply)</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem">
+            {% for cat in ['Mountains','Beaches','Trekking','Adventure','Spiritual','Family','Solo Travel','Couple Travel','Camping','Historical','Waterfalls','Nature'] %}
+            <div class="form-check">
+              <input type="checkbox" name="interests" value="{{ cat }}" id="int_{{ loop.index }}">
+              <label for="int_{{ loop.index }}">{{ cat }}</label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Additional Notes</label>
+          <textarea name="notes" class="form-control" rows="3" placeholder="Any special requirements? First time solo traveler? Family with kids? Traveling with elderly parents?"></textarea>
+        </div>
+        <div style="display:flex;gap:1rem">
+          <button type="submit" class="btn btn-primary">Post Request</button>
+          <a href="{{ url_for('recommendations') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

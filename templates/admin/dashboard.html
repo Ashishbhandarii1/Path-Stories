@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="admin-nav">
+  <span style="color:#fff;font-weight:700">⚙️ Admin Panel</span>
+  <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin_users') }}">Users</a>
+  <a href="{{ url_for('admin_posts') }}">Posts</a>
+  <a href="{{ url_for('index') }}">← Back to Site</a>
+</div>
+<div class="container" style="padding-top:2rem">
+  <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:1.5rem">Dashboard Overview</h1>
+  <div class="grid grid-4 mb-4">
+    <div class="admin-stat">
+      <div class="n" style="color:var(--primary)">{{ stats.users }}</div>
+      <div class="l">Total Users</div>
+    </div>
+    <div class="admin-stat">
+      <div class="n" style="color:var(--success)">{{ stats.places }}</div>
+      <div class="l">Places</div>
+    </div>
+    <div class="admin-stat">
+      <div class="n" style="color:var(--accent)">{{ stats.posts }}</div>
+      <div class="l">Stories</div>
+    </div>
+    <div class="admin-stat">
+      <div class="n" style="color:var(--danger)">{{ stats.pending_reports }}</div>
+      <div class="l">Pending Reports</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <!-- RECENT USERS -->
+    <div class="card">
+      <div class="card-body">
+        <div class="flex-between mb-2">
+          <h2 style="font-size:1rem;font-weight:700">Recent Users</h2>
+          <a href="{{ url_for('admin_users') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for user in recent_users %}
+              <tr>
+                <td><a href="{{ url_for('profile', username=user.username) }}">{{ user.username }}</a>{% if user.is_admin %} <span class="badge badge-accent">Admin</span>{% endif %}</td>
+                <td class="font-xs">{{ user.email }}</td>
+                <td class="font-xs">{{ user.join_date[:10] }}</td>
+                <td><span class="badge {% if user.is_active %}badge-success{% else %}badge-danger{% endif %}">{% if user.is_active %}Active{% else %}Banned{% endif %}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDING REPORTS -->
+    <div class="card">
+      <div class="card-body">
+        <h2 style="font-size:1rem;font-weight:700;margin-bottom:1rem">Pending Reports ({{ recent_reports|length }})</h2>
+        {% if recent_reports %}
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          {% for report in recent_reports %}
+          <div style="padding:.75rem;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border)">
+            <div class="flex-between">
+              <div>
+                <span class="badge badge-danger">{{ report.item_type }}</span>
+                <span class="font-xs text-muted ml-1">ID #{{ report.item_id }}</span>
+              </div>
+              <form method="POST" action="{{ url_for('resolve_report', report_id=report.id) }}">
+                <button type="submit" class="btn btn-success btn-sm">Resolve</button>
+              </form>
+            </div>
+            <div class="font-sm mt-1">{{ report.reason }}</div>
+            <div class="font-xs text-muted mt-1">By {{ report.reporter }} · {{ report.created_at[:10] }}</div>
+            <!-- Action buttons -->
+            {% if report.item_type == 'post' %}
+            <form method="POST" action="{{ url_for('admin_delete_post', post_id=report.item_id) }}" class="mt-1" data-confirm="Remove this post?">
+              <button type="submit" class="btn btn-danger btn-sm">Remove Post</button>
+            </form>
+            {% elif report.item_type == 'place' %}
+            <form method="POST" action="{{ url_for('admin_delete_place', place_id=report.item_id) }}" class="mt-1" data-confirm="Remove this place?">
+              <button type="submit" class="btn btn-danger btn-sm">Remove Place</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:1.5rem">
+          <div class="icon" style="font-size:2rem">✅</div>
+          <p>No pending reports!</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

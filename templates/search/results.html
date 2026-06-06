@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ q }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>🔍 Search PathStories</h1>
+    <form method="GET" action="{{ url_for('search') }}" class="search-bar mt-2">
+      <input type="text" name="q" class="form-control" placeholder="Search places, stories, travelers…" value="{{ q }}">
+      <select name="type" class="form-control" style="width:120px">
+        <option value="all" {% if filter_type=='all' %}selected{% endif %}>All</option>
+        <option value="places" {% if filter_type=='places' %}selected{% endif %}>Places</option>
+        <option value="posts" {% if filter_type=='posts' %}selected{% endif %}>Stories</option>
+        <option value="users" {% if filter_type=='users' %}selected{% endif %}>Travelers</option>
+        <option value="questions" {% if filter_type=='questions' %}selected{% endif %}>Questions</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</div>
+<div class="container">
+  {% if not q %}
+  <div class="empty-state">
+    <div class="icon">🔍</div>
+    <h3>Search PathStories</h3>
+    <p>Find places, travel stories, fellow travelers, and questions from the community.</p>
+  </div>
+  {% else %}
+
+  <!-- PLACES -->
+  {% if results.places %}
+  <div class="search-section">
+    <h3>🏔️ Places ({{ results.places|length }})</h3>
+    <div class="grid grid-3">
+      {% for p in results.places %}
+      <a href="{{ url_for('place_detail', place_id=p.id) }}" style="text-decoration:none;color:inherit">
+        <div class="card">
+          <div class="card-body">
+            <div class="card-title">{{ p.name }}</div>
+            <div class="card-meta">📍 {{ p.state }}, {{ p.country }}</div>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- STORIES -->
+  {% if results.posts %}
+  <div class="search-section">
+    <h3>📖 Stories ({{ results.posts|length }})</h3>
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      {% for post in results.posts %}
+      <div class="card">
+        <div class="card-body">
+          <a href="{{ url_for('post_detail', post_id=post.id) }}" style="font-weight:700;color:var(--text)">{{ post.title }}</a>
+          <div class="font-xs text-muted mt-1">
+            By {{ post.username }}{% if post.place_name %} · 📍 {{ post.place_name }}{% endif %} · {{ post.created_at[:10] }}
+          </div>
+          <p class="font-sm mt-1">{{ post.story[:120] }}…</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- USERS -->
+  {% if results.users %}
+  <div class="search-section">
+    <h3>👤 Travelers ({{ results.users|length }})</h3>
+    <div class="grid grid-4">
+      {% for user in results.users %}
+      <a href="{{ url_for('profile', username=user.username) }}" style="text-decoration:none">
+        <div class="card text-center">
+          <div class="card-body">
+            <div style="width:60px;height:60px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.3rem;margin:0 auto .75rem">{{ user.username[0].upper() }}</div>
+            <div class="font-bold">{{ user.username }}</div>
+            {% if user.bio %}<div class="font-xs text-muted mt-1">{{ user.bio[:60] }}…</div>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- QUESTIONS -->
+  {% if results.questions %}
+  <div class="search-section">
+    <h3>❓ Questions ({{ results.questions|length }})</h3>
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      {% for q in results.questions %}
+      <div class="question-card">
+        <a href="{{ url_for('qa_detail', question_id=q.id) }}" style="font-weight:700;color:var(--text)">{{ q.title }}</a>
+        <div class="font-xs text-muted mt-1">{{ q.username }} · {{ q.created_at[:10] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not results.places and not results.posts and not results.users and not results.questions %}
+  <div class="empty-state">
+    <div class="icon">😕</div>
+    <h3>No results for "{{ q }}"</h3>
+    <p>Try different keywords, or be the first to add this to PathStories!</p>
+    <div style="display:flex;gap:1rem;justify-content:center">
+      {% if current_user %}
+        <a href="{{ url_for('add_place') }}" class="btn btn-outline btn-sm">Add a Place</a>
+        <a href="{{ url_for('add_post') }}" class="btn btn-primary btn-sm">Share a Story</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% endif %}
+</div>
+{% endblock %}

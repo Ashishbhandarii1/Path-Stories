@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Travel Stories{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>📖 Travel Stories</h1><p>Real experiences shared by real travelers</p></div>
+</div>
+<div class="container">
+  <form method="GET" class="filter-bar">
+    <input type="text" name="q" class="form-control" placeholder="Search stories…" value="{{ q }}" style="flex:1;min-width:160px">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{{ url_for('posts') }}" class="btn btn-outline">Clear</a>{% endif %}
+    {% if current_user %}<a href="{{ url_for('add_post') }}" class="btn btn-accent">+ Share Story</a>{% endif %}
+  </form>
+
+  {% if posts %}
+  <div class="grid grid-3">
+    {% for post in posts %}
+    <div class="card post-card">
+      <div class="card-body">
+        <div class="post-author">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem;flex-shrink:0">{{ post.username[0].upper() }}</div>
+          <div>
+            <div class="name"><a href="{{ url_for('profile', username=post.username) }}">{{ post.username }}</a></div>
+            <div class="date">{{ post.created_at[:10] }}</div>
+          </div>
+        </div>
+        {% if post.place_name %}
+          <div class="card-meta mb-1">📍 <a href="#">{{ post.place_name }}</a></div>
+        {% endif %}
+        <div class="card-title">
+          <a href="{{ url_for('post_detail', post_id=post.id) }}" style="color:var(--text)">{{ post.title }}</a>
+        </div>
+        <p class="font-sm text-muted mt-1">{{ post.story[:120] }}{% if post.story|length > 120 %}…{% endif %}</p>
+        <div class="flex-center gap-1 mt-2" style="flex-wrap:wrap">
+          <span class="budget-pill">₹{{ '{:,}'.format(post.total_budget) }}</span>
+          <span class="badge badge-muted">{{ post.days_spent }} day{{ 's' if post.days_spent != 1 }}</span>
+          <a href="{{ url_for('post_detail', post_id=post.id) }}" class="btn btn-outline btn-sm" style="margin-left:auto">Read →</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">📖</div>
+    <h3>No stories found</h3>
+    <p>Be the first to share a travel experience!</p>
+    {% if current_user %}<a href="{{ url_for('add_post') }}" class="btn btn-primary">Share a Story</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

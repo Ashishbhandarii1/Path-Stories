@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Bookmarks{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>🔖 My Bookmarks</h1><p>Places and stories you've saved</p></div>
+</div>
+<div class="container">
+  {% if items %}
+  <div class="grid grid-3">
+    {% for item in items %}
+    <div class="card">
+      <div class="card-body">
+        <div class="badge badge-primary mb-1">{{ item.type|capitalize }}</div>
+        <div class="card-title">
+          {% if item.type == 'place' %}
+            <a href="{{ url_for('place_detail', place_id=item.item.id) }}" style="color:var(--text)">{{ item.item.title }}</a>
+          {% else %}
+            <a href="{{ url_for('post_detail', post_id=item.item.id) }}" style="color:var(--text)">{{ item.item.title }}</a>
+          {% endif %}
+        </div>
+        <form method="POST" action="{{ url_for('toggle_bookmark', item_type=item.type, item_id=item.item.id) }}" class="mt-2">
+          <button type="submit" class="btn btn-outline btn-sm">Remove Bookmark</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">🔖</div>
+    <h3>No bookmarks yet</h3>
+    <p>Save places and stories to revisit them later.</p>
+    <a href="{{ url_for('places') }}" class="btn btn-primary">Explore Places</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

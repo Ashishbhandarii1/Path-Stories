@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Share Your Story{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>✍️ Share Your Travel Experience</h1><p>Help other travelers by sharing your real journey</p></div>
+</div>
+<div class="container-sm">
+  <div class="card">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+
+        <div class="form-group">
+          <label class="form-label">Story Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. 7 Days in Manali on a Budget of ₹12,000" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Place</label>
+          <select name="place_id" class="form-control">
+            <option value="">— Select a Place (optional) —</option>
+            {% for p in places %}
+              <option value="{{ p.id }}">{{ p.name }}, {{ p.country }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your Travel Story *</label>
+          <textarea name="story" class="form-control" rows="8" placeholder="Tell us about your trip! How did you get there? Where did you stay? What did you eat? What were the highlights? What surprised you?" required></textarea>
+        </div>
+
+        <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .75rem">💰 Budget Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Days Spent</label>
+            <input type="number" name="days_spent" class="form-control" value="1" min="1" max="365">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Budget (₹)</label>
+            <input type="number" name="total_budget" id="total_budget" class="form-control" value="0" min="0" readonly style="background:var(--bg)">
+            <div class="form-hint">Auto-calculated from below</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">🚌 Transport (₹)</label>
+            <input type="number" name="transport_expenses" class="form-control" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🍜 Food (₹)</label>
+            <input type="number" name="food_expenses" class="form-control" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🏨 Accommodation (₹)</label>
+            <input type="number" name="accommodation_expenses" class="form-control" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">🎯 Activities (₹)</label>
+            <input type="number" name="activity_expenses" class="form-control" value="0" min="0">
+          </div>
+        </div>
+
+        <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .75rem">📅 Day-by-Day Itinerary</h3>
+        <div id="itinerary-days"></div>
+        <button type="button" id="add-day" class="btn btn-outline btn-sm">+ Add a Day</button>
+
+        <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .75rem">📸 Photos</h3>
+        <div class="form-group">
+          <input type="file" name="photos" id="photos-input" class="form-control" accept="image/*" multiple>
+          <div class="form-hint">Upload multiple photos from your trip</div>
+          <div id="photo-preview" class="flex-center gap-1 mt-1" style="flex-wrap:wrap"></div>
+        </div>
+
+        <h3 style="font-size:1rem;font-weight:700;margin:1.25rem 0 .75rem">💡 Tips for Future Travelers</h3>
+        <div class="form-group">
+          <label class="form-label">Recommendations</label>
+          <textarea name="recommendations" class="form-control" rows="3" placeholder="What would you recommend? Best spots, must-try food, insider tips…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Things to Avoid</label>
+          <textarea name="things_to_avoid" class="form-control" rows="3" placeholder="What should travelers avoid? Scams, bad areas, overpriced spots…"></textarea>
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1rem">
+          <button type="submit" class="btn btn-primary btn-lg">Publish Story</button>
+          <a href="{{ url_for('posts') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Recommendation Request{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:2rem">
+  <div class="sidebar-layout">
+    <div>
+      <div class="card mb-3">
+        <div class="card-body">
+          <h1 style="font-size:1.3rem;font-weight:800;margin-bottom:.75rem">
+            {{ rec.duration }}-day {{ rec.season }} trip · Budget ₹{{ '{:,}'.format(rec.budget) }}
+          </h1>
+          <div class="flex-center gap-1 mb-2" style="flex-wrap:wrap">
+            {% for interest in rec.interests.split(',') %}
+              <span class="badge badge-primary">{{ interest.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% if rec.notes %}<p style="line-height:1.8">{{ rec.notes }}</p>{% endif %}
+          <div class="font-xs text-muted mt-2">Posted by <a href="{{ url_for('profile', username=rec.username) }}">{{ rec.username }}</a> on {{ rec.created_at[:10] }}</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem">💡 {{ replies|length }} Suggestion{{ 's' if replies|length != 1 }}</h2>
+
+      {% if replies %}
+      <div style="display:flex;flex-direction:column;gap:1rem">
+        {% for reply in replies %}
+        <div class="card">
+          <div class="card-body">
+            <div style="display:flex;gap:.75rem;align-items:flex-start">
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0">{{ reply.username[0].upper() }}</div>
+              <div>
+                <div style="font-weight:700;font-size:1.05rem;color:var(--accent)">📍 {{ reply.suggested_place }}</div>
+                <div class="font-sm mt-1" style="line-height:1.7">{{ reply.reason }}</div>
+                <div class="font-xs text-muted mt-1">
+                  <a href="{{ url_for('profile', username=reply.username) }}">{{ reply.username }}</a> · {{ reply.created_at[:10] }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:2rem">
+        <div class="icon" style="font-size:2rem">🤔</div>
+        <p>No suggestions yet. Be the first to recommend a destination!</p>
+      </div>
+      {% endif %}
+
+      {% if current_user and current_user.id != rec.user_id %}
+      <div class="card mt-3">
+        <div class="card-body">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem">💡 Suggest a Destination</h3>
+          <form method="POST" action="{{ url_for('reply_recommendation', rec_id=rec.id) }}">
+            <div class="form-group">
+              <label class="form-label">Suggested Place *</label>
+              <input type="text" name="suggested_place" class="form-control" placeholder="e.g. Spiti Valley, Himachal Pradesh" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Why this place? *</label>
+              <textarea name="reason" class="form-control" rows="4" placeholder="Explain why this place fits their budget, duration, and interests. The more detail, the better!" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Suggestion</button>
+          </form>
+        </div>
+      </div>
+      {% elif not current_user %}
+      <div class="alert alert-info mt-3"><a href="{{ url_for('login') }}">Login</a> to suggest a destination.</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="sidebar-widget">
+        <h3>Request Details</h3>
+        <div class="font-sm" style="display:flex;flex-direction:column;gap:.5rem">
+          <div>💰 Budget: <strong>₹{{ '{:,}'.format(rec.budget) }}</strong></div>
+          <div>📅 Duration: <strong>{{ rec.duration }} days</strong></div>
+          <div>🌤 Season: <strong>{{ rec.season }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

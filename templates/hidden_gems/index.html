@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Hidden Gems{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container"><h1>💎 Hidden Gems</h1><p>Secret spots and underrated places discovered by real travelers</p></div>
+</div>
+<div class="container">
+  <div class="filter-bar">
+    {% for gem_t in ['Viewpoint','Waterfall','Café','Local Market','Temple','Beach','Trek','Village','Other'] %}
+      <a href="?type={{ gem_t }}" class="chip {% if w_type==gem_t %}active{% endif %}">{{ gem_t }}</a>
+    {% endfor %}
+    {% if gem_type %}<a href="{{ url_for('hidden_gems') }}" class="btn btn-outline btn-sm">Clear</a>{% endif %}
+    {% if current_user %}<a href="{{ url_for('add_gem') }}" class="btn btn-accent btn-sm">+ Share a Gem</a>{% endif %}
+  </div>
+
+  {% if gems %}
+  <div class="grid grid-3">
+    {% for gem in gems %}
+    <div class="card gem-card">
+      {% if gem.photo %}
+        <img src="{{ url_for('static', filename='uploads/' + gem.photo) }}" class="card-img" style="height:180px" alt="{{ gem.name }}">
+      {% else %}
+        <div class="card-img" style="height:180px;background:linear-gradient(135deg,#064e3b,#059669);display:flex;align-items:center;justify-content:center;font-size:3.5rem">💎</div>
+      {% endif %}
+      <div class="gem-type-badge"><span class="badge badge-success">{{ gem.gem_type }}</span></div>
+      <div class="card-body">
+        <div class="card-title">{{ gem.name }}</div>
+        {% if gem.place_name %}<div class="card-meta">📍 {{ gem.place_name }}</div>{% endif %}
+        <p class="font-sm mt-1">{{ gem.description[:140] }}{% if gem.description|length > 140 %}…{% endif %}</p>
+        {% if gem.location_hint %}
+          <div class="font-xs text-muted mt-1">🗺 {{ gem.location_hint }}</div>
+        {% endif %}
+        <div class="card-meta mt-2">Shared by <a href="{{ url_for('profile', username=gem.username) }}">{{ gem.username }}</a> · {{ gem.created_at[:10] }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="icon">💎</div>
+    <h3>No hidden gems yet</h3>
+    <p>Know a secret spot? Share it with the community!</p>
+    {% if current_user %}<a href="{{ url_for('add_gem') }}" class="btn btn-primary">Share a Hidden Gem</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
